@@ -91,10 +91,10 @@ button{cursor:pointer}
 .empty h4{color:var(--text);font-size:14px;margin:10px 0 5px}
 .empty p{font-size:11px;line-height:1.6;margin:0}
 .sheet-wrap{width:100%;overflow-x:auto;border:1px solid var(--line);border-radius:19px;background:var(--surface);box-shadow:var(--bubble);-webkit-overflow-scrolling:touch}
-.sheet{border-collapse:separate;border-spacing:0;width:100%;min-width:850px;font-size:14px;text-align:center}
-.sheet th,.sheet td{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:19px 13px;min-width:94px}
+.sheet{border-collapse:separate;border-spacing:0;width:100%;min-width:650px;font-size:11px;text-align:center}
+.sheet th,.sheet td{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:10px 7px;min-width:68px}
 .sheet th{background:var(--soft);color:var(--text);font-weight:800;position:sticky;top:0;z-index:1}
-.sheet th:first-child,.sheet td:first-child{position:sticky;left:0;z-index:2;text-align:left;min-width:155px;max-width:155px;background:var(--solid)}
+.sheet th:first-child,.sheet td:first-child{position:sticky;left:0;z-index:2;text-align:left;min-width:125px;max-width:125px;background:var(--solid)}
 .sheet th:first-child{z-index:3;background:var(--soft)}
 .sheet tr:last-child td{border-bottom:0}
 .sheet th:last-child,.sheet td:last-child{border-right:0}
@@ -107,16 +107,16 @@ button{cursor:pointer}
 .sheet-check:disabled{cursor:default;opacity:1}
 .sheet-empty{padding:24px;text-align:center;color:var(--muted);font-size:12px}
 .sheet-tools{display:flex;justify-content:space-between;gap:8px;margin:-3px 2px 10px;color:var(--muted);font-size:10px}
-.sheet .med-name-row td{background:var(--soft);text-align:left;padding:17px 14px}
-.sheet .med-name-row strong{font-size:15px;vertical-align:middle}
+.sheet .med-name-row td{background:var(--soft);text-align:left;padding:10px 9px}
+.sheet .med-name-row strong{font-size:12px;vertical-align:middle}
 .sheet .med-name-row .med-controls{float:right;display:flex;gap:5px;align-items:center}
-.sheet .stop-btn{border:0;border-radius:10px;padding:10px 12px;background:var(--red);color:white;font-size:12px;font-weight:800}
+.sheet .stop-btn{border:0;border-radius:8px;padding:7px 8px;background:var(--red);color:white;font-size:10px;font-weight:800}
 .sheet .stop-btn.resume{background:var(--green)}
-.sheet .row-label{font-weight:800;text-align:left;background:var(--solid);color:var(--muted);font-size:13px}
-.sheet .time-cell{font-variant-numeric:tabular-nums;color:var(--green);font-weight:800;font-size:13px}
-.sheet .quantity-row td{background:var(--solid);font-weight:700;color:var(--text);font-size:14px}
+.sheet .row-label{font-weight:800;text-align:left;background:var(--solid);color:var(--muted);font-size:10px}
+.sheet .time-cell{font-variant-numeric:tabular-nums;color:var(--green);font-weight:800;font-size:10px}
+.sheet .quantity-row td{background:var(--solid);font-weight:700;color:var(--text);font-size:11px}
 .sheet .paused-row td{opacity:.55}
-.sheet .sheet-check{width:64px;height:64px;border-radius:17px;font-size:28px}
+.sheet .sheet-check{width:38px;height:38px;border-radius:11px;font-size:19px}
 .sheet .sheet-check:not(:disabled){border-color:var(--accent);cursor:pointer}
 .sheet .sheet-check:disabled{opacity:.65}
 
@@ -231,6 +231,8 @@ button{cursor:pointer}
     <div class="settings-list">
       <div class="setting-row"><div><strong>Bildirishnomalar</strong><small id="notifyStatus">Ruxsat holati tekshirilmoqda</small></div><button class="primary-btn" id="notifyBtn">Yoqish</button></div>
       <div class="setting-row"><div><strong>Bildirishnoma ovozi</strong><small id="soundStatus">Telefonning standart ovozi</small></div><button class="switch" id="soundSwitch" aria-label="Bildirishnoma ovozi"></button></div>
+      <div class="setting-row"><div><strong>Telefon musiqasidan ovoz</strong><small id="customSoundStatus">Audio fayl tanlanmagan</small></div><label class="primary-btn" for="customSoundInput">Tanlash</label><input id="customSoundInput" type="file" accept="audio/*" hidden></div>
+      <div class="setting-row"><div><strong>Tanlangan ovozni o‘chirish</strong><small>Standart telefon ovoziga qaytish</small></div><button class="mini-btn" id="removeCustomSound" type="button" aria-label="Tanlangan ovozni o‘chirish"><span class="material-symbols-rounded">delete</span></button></div>
       <div class="setting-row"><div><strong>Qorong‘i ko‘rinish</strong><small>Dark / Light rejim</small></div><button class="switch" id="themeSwitch" aria-label="Mavzu"></button></div>
       <button class="setting-row setting-action" id="historyBtn" type="button"><div><strong>Qaydlar tarixi</strong><small>Ichilgan deb belgilangan yozuvlar va ularni bekor qilish</small></div><span class="material-symbols-rounded">history</span></button>
       <div class="setting-row"><div><strong>Ma’lumotlarni saqlash</strong><small>Ushbu qurilma brauzerida saqlanadi</small></div><span class="material-symbols-rounded">lock</span></div>
@@ -270,7 +272,10 @@ button{cursor:pointer}
 const STORAGE_KEY = "vaqtida_data_v1";
 const THEME_KEY = "vaqtida_theme_v1";
 const SOUND_KEY = "vaqtida_sound_v1";
+const CUSTOM_SOUND_KEY = "vaqtida_custom_sound_v1";
 let notificationSoundEnabled = localStorage.getItem(SOUND_KEY) !== "off";
+let customSoundData = localStorage.getItem(CUSTOM_SOUND_KEY) || "";
+let customSoundName = localStorage.getItem(CUSTOM_SOUND_KEY + "_name") || "";
 const $ = (id) => document.getElementById(id);
 
 let state = loadState();
@@ -512,7 +517,8 @@ async function undoLog(index) {
 function updateSoundSettingUI() {
   const enabled = notificationSoundEnabled;
   $("soundSwitch").classList.toggle("on", enabled);
-  $("soundStatus").textContent = enabled ? "Telefonning standart bildirishnoma ovozi" : "Ovoz o‘chirilgan";
+  $("soundStatus").textContent = enabled ? (customSoundData ? "Tanlangan audio ishlatiladi" : "Telefonning standart bildirishnoma ovozi") : "Ovoz o‘chirilgan";
+  $("customSoundStatus").textContent = customSoundName || "Audio fayl tanlanmagan";
 }
 
 function render() {
@@ -644,8 +650,13 @@ function checkReminders() {
         new Notification(`Vaqtida: ${med.name}`, {
           body: `${med.dose ? med.dose + " · " : ""}Eslatma vaqti bo‘ldi.`,
           tag: key,
-          silent: !notificationSoundEnabled
+          silent: !notificationSoundEnabled || Boolean(customSoundData)
         });
+        if (notificationSoundEnabled && customSoundData) {
+          const audio = new Audio(customSoundData);
+          audio.volume = 1;
+          audio.play().catch(() => showToast("Maxsus ovozni ijro etish uchun ilovani ochiq qoldiring."));
+        }
         notifiedToday.add(key);
       } catch (error) {
         // Brauzer bildirishnomasi mavjud bo‘lmasa, sahifa ishlashda davom etadi.
@@ -692,7 +703,33 @@ function bindEvents() {
     notificationSoundEnabled = !notificationSoundEnabled;
     localStorage.setItem(SOUND_KEY, notificationSoundEnabled ? "on" : "off");
     updateSoundSettingUI();
-    showToast(notificationSoundEnabled ? "Standart bildirishnoma ovozi yoqildi." : "Bildirishnoma ovozi o‘chirildi.");
+    showToast(notificationSoundEnabled ? "Bildirishnoma ovozi yoqildi." : "Bildirishnoma ovozi o‘chirildi.");
+  });
+  $("customSoundInput").addEventListener("change", (event) => {
+    const file = event.target.files && event.target.files[0];
+    if (!file) return;
+    if (!file.type.startsWith("audio/")) { showToast("Faqat audio fayl tanlang."); event.target.value = ""; return; }
+    if (file.size > 4 * 1024 * 1024) { showToast("Audio fayl 4 MB dan kichik bo‘lishi kerak."); event.target.value = ""; return; }
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        localStorage.setItem(CUSTOM_SOUND_KEY, String(reader.result));
+        localStorage.setItem(CUSTOM_SOUND_KEY + "_name", file.name);
+        customSoundData = String(reader.result);
+        customSoundName = file.name;
+        updateSoundSettingUI();
+        showToast("Bildirishnoma ovozi saqlandi.");
+      } catch (error) { showToast("Faylni saqlab bo‘lmadi. Kichikroq audio tanlang."); }
+    };
+    reader.readAsDataURL(file);
+  });
+  $("removeCustomSound").addEventListener("click", () => {
+    localStorage.removeItem(CUSTOM_SOUND_KEY);
+    localStorage.removeItem(CUSTOM_SOUND_KEY + "_name");
+    customSoundData = "";
+    customSoundName = "";
+    updateSoundSettingUI();
+    showToast("Standart telefon ovoziga qaytildi.");
   });
   $("notifyBtn").addEventListener("click", requestNotifications);
   $("clearBtn").addEventListener("click", clearAllData);
