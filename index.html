@@ -127,6 +127,14 @@ button{cursor:pointer}
 .history-main small{font-size:10px;color:var(--muted)}
 .undo-btn{border:1px solid var(--line);background:var(--bg);color:var(--accent);border-radius:10px;padding:7px 9px;font-size:10px;font-weight:800;white-space:nowrap;flex:none}
 .history-empty{font-size:11px;color:var(--muted);padding:12px 2px}
+.setting-action{width:100%;text-align:left;color:var(--text);font:inherit;cursor:pointer}
+.setting-action>.material-symbols-rounded{color:var(--accent);font-size:22px}
+.confirm-modal{max-width:410px;margin:auto}
+.confirm-mark{color:var(--accent);font-size:25px}
+.confirm-message{font-size:13px;line-height:1.6;color:var(--muted);margin:0 0 20px}
+.confirm-actions{display:flex;gap:9px}
+.confirm-actions button{flex:1;justify-content:center;padding:12px 10px}
+.secondary-btn{border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:14px;font-size:12px;font-weight:700}
 .bottom-note{font-size:10px;color:var(--muted);line-height:1.6;text-align:center;margin:25px 12px 0}
 .modal-backdrop{position:fixed;inset:0;background:rgba(8,12,25,.46);backdrop-filter:blur(8px);display:none;align-items:flex-end;justify-content:center;z-index:10;padding:12px}
 .modal-backdrop.show{display:flex}
@@ -196,9 +204,6 @@ button{cursor:pointer}
     </table>
   </div>
 
-  <div class="section-head"><div><h3>Oxirgi qaydlar</h3><small>Qachon bajarilganini ko‘ring</small></div></div>
-  <section class="history" id="historyList"></section>
-
   <p class="bottom-note">Vaqtida — eslatma va qayd ilovasi. Dori nomi va miqdorini shifokor yoki dorixona ko‘rsatmasiga muvofiq o‘zingiz kiriting. Ilova davolash yoki doza tavsiyasi bermaydi.</p>
 </div>
 
@@ -224,10 +229,26 @@ button{cursor:pointer}
     <div class="settings-list">
       <div class="setting-row"><div><strong>Bildirishnomalar</strong><small id="notifyStatus">Ruxsat holati tekshirilmoqda</small></div><button class="primary-btn" id="notifyBtn">Yoqish</button></div>
       <div class="setting-row"><div><strong>Qorong‘i ko‘rinish</strong><small>Dark / Light rejim</small></div><button class="switch" id="themeSwitch" aria-label="Mavzu"></button></div>
+      <button class="setting-row setting-action" id="historyBtn" type="button"><div><strong>Qaydlar tarixi</strong><small>Ichilgan deb belgilangan yozuvlar va ularni bekor qilish</small></div><span class="material-symbols-rounded">history</span></button>
       <div class="setting-row"><div><strong>Ma’lumotlarni saqlash</strong><small>Ushbu qurilma brauzerida saqlanadi</small></div><span class="material-symbols-rounded">lock</span></div>
       <div class="setting-row"><div><strong>Ma’lumotlarni tozalash</strong><small>Barcha eslatmalar va qaydlarni o‘chiradi</small></div><button class="mini-btn" id="clearBtn"><span class="material-symbols-rounded">delete</span></button></div>
     </div>
     <p class="bottom-note">Eslatma: brauzer bildirishnomalari uchun ruxsat kerak. Sahifa yopiq bo‘lsa, oddiy HTML sayt har kuni aniq vaqtda bildirishnoma yuborishni kafolatlay olmaydi.</p>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="historyModal">
+  <div class="modal">
+    <div class="modal-head"><h3>Qaydlar tarixi</h3><button class="close-btn" data-close="historyModal"><span class="material-symbols-rounded">close</span></button></div>
+    <section class="history" id="historyList"></section>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="confirmModal" aria-modal="true" role="dialog">
+  <div class="modal confirm-modal">
+    <div class="modal-head"><h3 id="confirmTitle">Tasdiqlash</h3><span class="material-symbols-rounded confirm-mark">help</span></div>
+    <p id="confirmMessage" class="confirm-message"></p>
+    <div class="confirm-actions"><button class="secondary-btn" id="confirmCancel" type="button">Bekor qilish</button><button class="primary-btn" id="confirmAccept" type="button">Tasdiqlash</button></div>
   </div>
 </div>
 <div class="toast" id="toast"></div>
@@ -305,6 +326,25 @@ function closeModal(id) {
   $(id).classList.remove("show");
 }
 
+function askConfirm(title, message, acceptLabel = "Tasdiqlash") {
+  return new Promise((resolve) => {
+    $("confirmTitle").textContent = title;
+    $("confirmMessage").textContent = message;
+    $("confirmAccept").textContent = acceptLabel;
+    openModal("confirmModal");
+    const finish = (answer) => {
+      closeModal("confirmModal");
+      $("confirmAccept").removeEventListener("click", onAccept);
+      $("confirmCancel").removeEventListener("click", onCancel);
+      resolve(answer);
+    };
+    const onAccept = () => finish(true);
+    const onCancel = () => finish(false);
+    $("confirmAccept").addEventListener("click", onAccept);
+    $("confirmCancel").addEventListener("click", onCancel);
+  });
+}
+
 function applyTheme(theme) {
   document.documentElement.dataset.theme = theme;
   localStorage.setItem(THEME_KEY, theme);
@@ -321,7 +361,6 @@ function initTheme() {
 
 function renderHeader() {
   $("todayLabel").textContent = formatDate().toLocaleUpperCase("uz-UZ");
-  $("dateText").textContent = formatDate();
   const hour = new Date().getHours();
   $("greeting").textContent = hour < 12 ? "Xayrli tong!" : hour < 18 ? "Kuningiz yaxshi o‘tsin." : "Xayrli kech!";
 }
@@ -423,14 +462,14 @@ function renderHistory() {
   });
 }
 
-function undoLog(index) {
+async function undoLog(index) {
   const recent = [...state.logs].sort((a, b) => b.timestamp - a.timestamp);
   const target = recent[index];
   if (!target) return;
   const med = state.meds.find((item) => item.id === target.medId);
   const name = med ? med.name : target.name || "Ushbu qayd";
-  if (!confirm(`“${name}” qaydini bekor qilmoqchimisiz?`)) return;
-  if (!confirm("Aniqmi? Qayd tarixdan o‘chiriladi.")) return;
+  if (!await askConfirm("Qaydni bekor qilish", `“${name}” qaydini bekor qilmoqchimisiz?`, "Davom etish")) return;
+  if (!await askConfirm("Ikkinchi tasdiq", "Aniqmi? Ushbu qayd tarixdan o‘chiriladi.", "Ha, bekor qilish")) return;
   state.logs = state.logs.filter((log) => log !== target);
   saveState();
   render();
@@ -445,11 +484,11 @@ function render() {
   updateNotificationStatus();
 }
 
-function markDone(id) {
+async function markDone(id) {
   const med = state.meds.find((item) => item.id === id);
   if (!med || med.active === false || getTodayLog(id)) return;
-  if (!confirm(`“${med.name}” ichildimi?`)) return;
-  if (!confirm("Aniqmi? Dori ichilgan deb qayd qilinadi.")) return;
+  if (!await askConfirm("Dorini belgilash", `“${med.name}” haqiqatan ichildimi?`, "Ha, ichildi")) return;
+  if (!await askConfirm("Ikkinchi tasdiq", "Aniqmi? Dori ichilgan deb tarixga yoziladi.", "Tasdiqlash")) return;
   const now = new Date();
   state.logs.push({
     medId: id,
@@ -513,10 +552,10 @@ function toggleMed(id) {
   showToast(med.active ? "Dori eslatmalari davom ettirildi." : "Dori eslatmalari to‘xtatildi.");
 }
 
-function deleteMed(id) {
+async function deleteMed(id) {
   const med = state.meds.find((item) => item.id === id);
   if (!med) return;
-  if (!confirm(`“${med.name}” eslatmasi o‘chirilsinmi?`)) return;
+  if (!await askConfirm("Eslatmani o‘chirish", `“${med.name}” eslatmasi o‘chirilsinmi?`, "O‘chirish")) return;
   state.meds = state.meds.filter((item) => item.id !== id);
   saveState();
   render();
@@ -576,8 +615,8 @@ function checkReminders() {
   });
 }
 
-function clearAllData() {
-  if (!confirm("Barcha eslatmalar va qaydlar butunlay o‘chirilsinmi?")) return;
+async function clearAllData() {
+  if (!await askConfirm("Barcha ma’lumotlarni o‘chirish", "Barcha eslatmalar va qaydlar butunlay o‘chirilsinmi?", "Hammasini o‘chirish")) return;
   state = { meds: [], logs: [] };
   saveState();
   render();
@@ -598,6 +637,12 @@ function bindEvents() {
     applyTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
   });
   $("settingsBtn").addEventListener("click", () => openModal("settingsModal"));
+  $("historyBtn").addEventListener("click", () => {
+    closeModal("settingsModal");
+    renderHistory();
+    openModal("historyModal");
+  });
+  $("confirmCancel").addEventListener("click", () => closeModal("confirmModal"));
   $("themeSwitch").addEventListener("click", () => {
     applyTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
   });
@@ -616,6 +661,8 @@ function bindEvents() {
     if (event.key === "Escape") {
       closeModal("medModal");
       closeModal("settingsModal");
+      closeModal("historyModal");
+      closeModal("confirmModal");
     }
   });
   document.addEventListener("visibilitychange", () => {
