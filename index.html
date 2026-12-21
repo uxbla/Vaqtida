@@ -228,6 +228,7 @@ button{cursor:pointer}
     <div class="modal-head"><h3>Sozlamalar</h3><button class="close-btn" data-close="settingsModal"><span class="material-symbols-rounded">close</span></button></div>
     <div class="settings-list">
       <div class="setting-row"><div><strong>Bildirishnomalar</strong><small id="notifyStatus">Ruxsat holati tekshirilmoqda</small></div><button class="primary-btn" id="notifyBtn">Yoqish</button></div>
+      <div class="setting-row"><div><strong>Bildirishnoma ovozi</strong><small id="soundStatus">Telefonning standart ovozi</small></div><button class="switch" id="soundSwitch" aria-label="Bildirishnoma ovozi"></button></div>
       <div class="setting-row"><div><strong>Qorong‘i ko‘rinish</strong><small>Dark / Light rejim</small></div><button class="switch" id="themeSwitch" aria-label="Mavzu"></button></div>
       <button class="setting-row setting-action" id="historyBtn" type="button"><div><strong>Qaydlar tarixi</strong><small>Ichilgan deb belgilangan yozuvlar va ularni bekor qilish</small></div><span class="material-symbols-rounded">history</span></button>
       <div class="setting-row"><div><strong>Ma’lumotlarni saqlash</strong><small>Ushbu qurilma brauzerida saqlanadi</small></div><span class="material-symbols-rounded">lock</span></div>
@@ -259,6 +260,8 @@ button{cursor:pointer}
 /* Vaqtida: ma'lumotlar va interfeys */
 const STORAGE_KEY = "vaqtida_data_v1";
 const THEME_KEY = "vaqtida_theme_v1";
+const SOUND_KEY = "vaqtida_sound_v1";
+let notificationSoundEnabled = localStorage.getItem(SOUND_KEY) !== "off";
 const $ = (id) => document.getElementById(id);
 
 let state = loadState();
@@ -354,6 +357,7 @@ function applyTheme(theme) {
   const dark = theme === "dark";
   $("themeIcon").textContent = dark ? "light_mode" : "dark_mode";
   $("themeSwitch").classList.toggle("on", dark);
+  updateSoundSettingUI();
   document.querySelector('meta[name="theme-color"]').content = dark ? "#10131b" : "#f4f6fb";
 }
 
@@ -477,6 +481,12 @@ async function undoLog(index) {
   saveState();
   render();
   showToast("Qayd bekor qilindi. Jadvalda qayta belgilashingiz mumkin.");
+}
+
+function updateSoundSettingUI() {
+  const enabled = notificationSoundEnabled;
+  $("soundSwitch").classList.toggle("on", enabled);
+  $("soundStatus").textContent = enabled ? "Telefonning standart bildirishnoma ovozi" : "Ovoz o‘chirilgan";
 }
 
 function render() {
@@ -608,7 +618,7 @@ function checkReminders() {
         new Notification(`Vaqtida: ${med.name}`, {
           body: `${med.dose ? med.dose + " · " : ""}Eslatma vaqti bo‘ldi.`,
           tag: key,
-          icon: ""
+          silent: !notificationSoundEnabled
         });
         notifiedToday.add(key);
       } catch (error) {
@@ -647,6 +657,12 @@ function bindEvents() {
   });
   $("themeSwitch").addEventListener("click", () => {
     applyTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
+  });
+  $("soundSwitch").addEventListener("click", () => {
+    notificationSoundEnabled = !notificationSoundEnabled;
+    localStorage.setItem(SOUND_KEY, notificationSoundEnabled ? "on" : "off");
+    updateSoundSettingUI();
+    showToast(notificationSoundEnabled ? "Standart bildirishnoma ovozi yoqildi." : "Bildirishnoma ovozi o‘chirildi.");
   });
   $("notifyBtn").addEventListener("click", requestNotifications);
   $("clearBtn").addEventListener("click", clearAllData);
