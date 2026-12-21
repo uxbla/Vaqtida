@@ -427,6 +427,10 @@ function undoLog(index) {
   const recent = [...state.logs].sort((a, b) => b.timestamp - a.timestamp);
   const target = recent[index];
   if (!target) return;
+  const med = state.meds.find((item) => item.id === target.medId);
+  const name = med ? med.name : target.name || "Ushbu qayd";
+  if (!confirm(`“${name}” qaydini bekor qilmoqchimisiz?`)) return;
+  if (!confirm("Aniqmi? Qayd tarixdan o‘chiriladi.")) return;
   state.logs = state.logs.filter((log) => log !== target);
   saveState();
   render();
@@ -444,6 +448,8 @@ function render() {
 function markDone(id) {
   const med = state.meds.find((item) => item.id === id);
   if (!med || med.active === false || getTodayLog(id)) return;
+  if (!confirm(`“${med.name}” ichildimi?`)) return;
+  if (!confirm("Aniqmi? Dori ichilgan deb qayd qilinadi.")) return;
   const now = new Date();
   state.logs.push({
     medId: id,
