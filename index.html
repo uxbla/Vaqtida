@@ -231,7 +231,7 @@ button{cursor:pointer}
     <div class="settings-list">
       <div class="setting-row"><div><strong>Bildirishnomalar</strong><small id="notifyStatus">Ruxsat holati tekshirilmoqda</small></div><button class="primary-btn" id="notifyBtn">Yoqish</button></div>
       <div class="setting-row"><div><strong>Bildirishnoma ovozi</strong><small id="soundStatus">Telefonning standart ovozi</small></div><button class="switch" id="soundSwitch" aria-label="Bildirishnoma ovozi"></button></div>
-      <div class="setting-row"><div><strong>Telefon musiqasidan ovoz</strong><small id="customSoundStatus">Audio fayl tanlanmagan</small></div><label class="primary-btn" for="customSoundInput">Tanlash</label><input id="customSoundInput" type="file" accept="audio/*" hidden></div>
+      <div class="setting-row"><div><strong>Telefon musiqasidan ovoz</strong><small id="customSoundStatus">Audio fayl tanlanmagan</small></div><button class="primary-btn" id="chooseCustomSound" type="button">Musiqa tanlash</button><input id="customSoundInput" type="file" accept="audio/*" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none"></div>
       <div class="setting-row"><div><strong>Tanlangan ovozni o‘chirish</strong><small>Standart telefon ovoziga qaytish</small></div><button class="mini-btn" id="removeCustomSound" type="button" aria-label="Tanlangan ovozni o‘chirish"><span class="material-symbols-rounded">delete</span></button></div>
       <div class="setting-row"><div><strong>Qorong‘i ko‘rinish</strong><small>Dark / Light rejim</small></div><button class="switch" id="themeSwitch" aria-label="Mavzu"></button></div>
       <button class="setting-row setting-action" id="historyBtn" type="button"><div><strong>Qaydlar tarixi</strong><small>Ichilgan deb belgilangan yozuvlar va ularni bekor qilish</small></div><span class="material-symbols-rounded">history</span></button>
@@ -705,6 +705,7 @@ function bindEvents() {
     updateSoundSettingUI();
     showToast(notificationSoundEnabled ? "Bildirishnoma ovozi yoqildi." : "Bildirishnoma ovozi o‘chirildi.");
   });
+  $("chooseCustomSound").addEventListener("click", () => $("customSoundInput").click());
   $("customSoundInput").addEventListener("change", (event) => {
     const file = event.target.files && event.target.files[0];
     if (!file) return;
