@@ -122,6 +122,10 @@ button{cursor:pointer}
 .history-row{display:flex;justify-content:space-between;gap:10px;padding:10px 2px;border-bottom:1px solid var(--line);font-size:11px}
 .history-row:last-child{border-bottom:0}
 .history-row span:last-child{color:var(--green);font-weight:700;white-space:nowrap}
+.history-main{min-width:0;display:grid;gap:4px}
+.history-main strong{font-size:11px;overflow-wrap:anywhere}
+.history-main small{font-size:10px;color:var(--muted)}
+.undo-btn{border:1px solid var(--line);background:var(--bg);color:var(--accent);border-radius:10px;padding:7px 9px;font-size:10px;font-weight:800;white-space:nowrap;flex:none}
 .history-empty{font-size:11px;color:var(--muted);padding:12px 2px}
 .bottom-note{font-size:10px;color:var(--muted);line-height:1.6;text-align:center;margin:25px 12px 0}
 .modal-backdrop{position:fixed;inset:0;background:rgba(8,12,25,.46);backdrop-filter:blur(8px);display:none;align-items:flex-end;justify-content:center;z-index:10;padding:12px}
@@ -404,16 +408,29 @@ function renderMeds() {
 
 function renderHistory() {
   const root = $("historyList");
-  const recent = [...state.logs].sort((a, b) => b.timestamp - a.timestamp).slice(0, 8);
+  const recent = [...state.logs].sort((a, b) => b.timestamp - a.timestamp);
   if (!recent.length) {
-    root.innerHTML = `<div class="history-empty">Hozircha qayd yo‘q. “Ichildi” tugmasi bosilganda vaqt shu yerda ko‘rinadi.</div>`;
+    root.innerHTML = `<div class="history-empty">Hozircha qayd yo‘q. Jadvaldagi √ belgisi bosilganda qayd shu yerda saqlanadi.</div>`;
     return;
   }
-  root.innerHTML = recent.map((log) => {
+  root.innerHTML = recent.map((log, index) => {
     const med = state.meds.find((item) => item.id === log.medId);
     const name = med ? med.name : log.name || "O‘chirilgan eslatma";
-    return `<div class="history-row"><span>${escapeHTML(name)} · ${escapeHTML(log.day)}</span><span>✓ ${escapeHTML(log.time)}</span></div>`;
+    return `<div class="history-row"><div class="history-main"><strong>${escapeHTML(name)}</strong><small>${escapeHTML(log.day)} · ${escapeHTML(log.time)}</small></div><button class="undo-btn" data-undo-index="${index}" type="button">Bekor qilish</button></div>`;
   }).join("");
+  root.querySelectorAll("[data-undo-index]").forEach((button) => {
+    button.addEventListener("click", () => undoLog(Number(button.dataset.undoIndex)));
+  });
+}
+
+function undoLog(index) {
+  const recent = [...state.logs].sort((a, b) => b.timestamp - a.timestamp);
+  const target = recent[index];
+  if (!target) return;
+  state.logs = state.logs.filter((log) => log !== target);
+  saveState();
+  render();
+  showToast("Qayd bekor qilindi. Jadvalda qayta belgilashingiz mumkin.");
 }
 
 function render() {
