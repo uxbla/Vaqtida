@@ -58,6 +58,8 @@ button{cursor:pointer}
 .hero p{font-size:13px;opacity:.86;margin:0;max-width:370px;line-height:1.55}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 25px}
 .stat{background:var(--surface);border:1px solid var(--line);border-radius:19px;padding:14px 12px;box-shadow:var(--bubble);backdrop-filter:blur(12px)}
+.stat-button{width:100%;text-align:left;color:var(--text);cursor:pointer;font-family:inherit}
+.stat-button:active{transform:scale(.98)}
 .stat strong{font-size:22px;display:block;letter-spacing:-.7px}
 .stat span{font-size:10px;color:var(--muted);display:block;margin-top:4px}
 .section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:24px 2px 13px}
@@ -190,7 +192,7 @@ button{cursor:pointer}
   <section class="stats">
     <div class="stat"><strong id="totalCount">0</strong><span>Faol eslatma</span></div>
     <div class="stat"><strong id="doneCount">0</strong><span>Bugun bajarildi</span></div>
-    <div class="stat"><strong id="leftCount">0</strong><span>Qolgan</span></div>
+    <button class="stat stat-button" id="leftStat" type="button" aria-label="Qolgan eslatmalarni ko‘rish"><strong id="leftCount">0</strong><span>Qolgan</span></button>
   </section>
 
   <div class="section-head">
@@ -235,6 +237,13 @@ button{cursor:pointer}
       <div class="setting-row"><div><strong>Ma’lumotlarni tozalash</strong><small>Barcha eslatmalar va qaydlarni o‘chiradi</small></div><button class="mini-btn" id="clearBtn"><span class="material-symbols-rounded">delete</span></button></div>
     </div>
     <p class="bottom-note">Eslatma: brauzer bildirishnomalari uchun ruxsat kerak. Sahifa yopiq bo‘lsa, oddiy HTML sayt har kuni aniq vaqtda bildirishnoma yuborishni kafolatlay olmaydi.</p>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="remainingModal">
+  <div class="modal">
+    <div class="modal-head"><h3>Qolgan eslatmalar</h3><button class="close-btn" data-close="remainingModal"><span class="material-symbols-rounded">close</span></button></div>
+    <section class="history" id="remainingList"></section>
   </div>
 </div>
 
@@ -452,6 +461,23 @@ function renderMeds() {
   });
 }
 
+function renderRemaining() {
+  const root = $("remainingList");
+  const now = new Date();
+  const current = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+  const remaining = state.meds
+    .filter((med) => med.active !== false && !getTodayLog(med.id))
+    .sort((a, b) => a.time.localeCompare(b.time));
+  if (!remaining.length) {
+    root.innerHTML = '<div class="history-empty">Bugun qolgan eslatma yo‘q. Barcha faol eslatmalar bajarilgan.</div>';
+    return;
+  }
+  root.innerHTML = remaining.map((med) => {
+    const overdue = med.time < current;
+    return `<div class="history-row"><div class="history-main"><strong>${escapeHTML(med.name)}</strong><small>${escapeHTML(med.dose || "Miqdor kiritilmagan")} · ${overdue ? "Vaqti o‘tgan" : "Kutilmoqda"}</small></div><span>${escapeHTML(med.time)}</span></div>`;
+  }).join("");
+}
+
 function renderHistory() {
   const root = $("historyList");
   const recent = [...state.logs].sort((a, b) => b.timestamp - a.timestamp);
@@ -650,6 +676,10 @@ function bindEvents() {
     applyTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
   });
   $("settingsBtn").addEventListener("click", () => openModal("settingsModal"));
+  $("leftStat").addEventListener("click", () => {
+    renderRemaining();
+    openModal("remainingModal");
+  });
   $("historyBtn").addEventListener("click", () => {
     closeModal("settingsModal");
     renderHistory();
@@ -684,6 +714,7 @@ function bindEvents() {
       closeModal("medModal");
       closeModal("settingsModal");
       closeModal("historyModal");
+      closeModal("remainingModal");
       closeModal("confirmModal");
     }
   });
