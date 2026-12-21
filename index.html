@@ -265,6 +265,7 @@ let state = loadState();
 let notifiedToday = new Set();
 let toastTimer = null;
 let reminderTimer = null;
+let pendingConfirmResolve = null;
 
 function loadState() {
   try {
@@ -336,10 +337,12 @@ function askConfirm(title, message, acceptLabel = "Tasdiqlash") {
       closeModal("confirmModal");
       $("confirmAccept").removeEventListener("click", onAccept);
       $("confirmCancel").removeEventListener("click", onCancel);
+      pendingConfirmResolve = null;
       resolve(answer);
     };
     const onAccept = () => finish(true);
     const onCancel = () => finish(false);
+    pendingConfirmResolve = onCancel;
     $("confirmAccept").addEventListener("click", onAccept);
     $("confirmCancel").addEventListener("click", onCancel);
   });
@@ -642,7 +645,6 @@ function bindEvents() {
     renderHistory();
     openModal("historyModal");
   });
-  $("confirmCancel").addEventListener("click", () => closeModal("confirmModal"));
   $("themeSwitch").addEventListener("click", () => {
     applyTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
   });
@@ -654,11 +656,15 @@ function bindEvents() {
   });
   document.querySelectorAll(".modal-backdrop").forEach((backdrop) => {
     backdrop.addEventListener("click", (event) => {
-      if (event.target === backdrop) closeModal(backdrop.id);
+      if (event.target === backdrop) {
+        if (backdrop.id === "confirmModal" && pendingConfirmResolve) pendingConfirmResolve();
+        else closeModal(backdrop.id);
+      }
     });
   });
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape") {
+      if (pendingConfirmResolve) pendingConfirmResolve();
       closeModal("medModal");
       closeModal("settingsModal");
       closeModal("historyModal");
