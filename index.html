@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f4f6fb">
+<meta name="description" content="Dori va kundalik eslatmalarni tartib bilan kuzatish ilovasi.">
+<title>Vaqtida — Eslatmalar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0,0" rel="stylesheet">
+<style>
+:root {
+  color-scheme: light;
+  --bg:#f3f5fa; --surface:rgba(255,255,255,.82); --solid:#fff;
+  --text:#171923; --muted:#7c8292; --line:rgba(24,32,56,.09);
+  --accent:#4263eb; --accent2:#6c83ff; --soft:#e9edff;
+  --green:#159b70; --green-soft:#e1f7ef; --red:#d94b61;
+  --shadow:0 16px 45px rgba(35,48,90,.09);
+  --bubble:0 7px 20px rgba(40,55,110,.07), inset 0 1px 0 rgba(255,255,255,.8);
+}
+[data-theme="dark"] {
+  color-scheme:dark;
+  --bg:#10131b; --surface:rgba(29,34,47,.88); --solid:#202636;
+  --text:#f2f4fb; --muted:#9aa3b7; --line:rgba(255,255,255,.09);
+  --accent:#8ca0ff; --accent2:#647cff; --soft:#293454;
+  --green:#53d6a5; --green-soft:#183c34; --red:#ff7188;
+  --shadow:0 18px 45px rgba(0,0,0,.24);
+  --bubble:0 7px 20px rgba(0,0,0,.18), inset 0 1px 0 rgba(255,255,255,.04);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif;min-height:100vh;transition:background .25s,color .25s}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+.app{max-width:760px;margin:0 auto;padding:22px 18px 110px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:26px}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:46px;height:46px;border-radius:16px;background:linear-gradient(145deg,#7790ff,#405de6);display:grid;place-items:center;color:white;box-shadow:0 9px 20px #526ce644}
+.logo .material-symbols-rounded{font-size:27px}
+.brand h1{font-size:20px;letter-spacing:-.7px;margin:0;font-weight:800}
+.brand p{margin:3px 0 0;color:var(--muted);font-size:11px}
+.top-actions{display:flex;gap:9px}
+.icon-btn{border:1px solid var(--line);background:var(--surface);color:var(--text);width:42px;height:42px;border-radius:15px;display:grid;place-items:center;box-shadow:var(--bubble);backdrop-filter:blur(14px)}
+.icon-btn .material-symbols-rounded{font-size:21px}
+.hero{border-radius:27px;padding:23px;background:linear-gradient(130deg,#526ff0,#7189ff 65%,#91a3ff);color:white;box-shadow:0 18px 36px rgba(72,97,220,.22);position:relative;overflow:hidden;margin-bottom:20px}
+.hero:after{content:"";position:absolute;width:180px;height:180px;border-radius:50%;background:#ffffff16;right:-55px;top:-65px}
+.hero:before{content:"";position:absolute;width:100px;height:100px;border-radius:50%;background:#ffffff12;right:80px;bottom:-65px}
+.hero-content{position:relative;z-index:1}
+.eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:1.3px;opacity:.8;font-weight:700}
+.hero h2{font-size:25px;line-height:1.2;letter-spacing:-1px;margin:9px 0 7px}
+.hero p{font-size:13px;opacity:.86;margin:0;max-width:370px;line-height:1.55}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 25px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:19px;padding:14px 12px;box-shadow:var(--bubble);backdrop-filter:blur(12px)}
+.stat strong{font-size:22px;display:block;letter-spacing:-.7px}
+.stat span{font-size:10px;color:var(--muted);display:block;margin-top:4px}
+.section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:24px 2px 13px}
+.section-head h3{font-size:16px;margin:0;letter-spacing:-.4px}
+.section-head small{color:var(--muted);font-size:11px}
+.primary-btn{border:0;background:var(--accent);color:white;border-radius:15px;padding:12px 16px;font-size:12px;font-weight:700;display:flex;align-items:center;gap:7px;box-shadow:0 8px 18px #526ce633}
+.primary-btn .material-symbols-rounded{font-size:18px}
+.med-list{display:grid;gap:12px}
+.med-card{background:var(--surface);border:1px solid var(--line);border-radius:23px;padding:16px;box-shadow:var(--bubble);backdrop-filter:blur(14px);transition:transform .18s,border .18s}
+.med-card:active{transform:scale(.99)}
+.med-top{display:flex;align-items:flex-start;gap:12px}
+.med-icon{width:45px;height:45px;border-radius:16px;background:var(--soft);color:var(--accent);display:grid;place-items:center;flex:none}
+.med-icon .material-symbols-rounded{font-size:23px}
+.med-info{flex:1;min-width:0}
+.med-info h4{font-size:15px;margin:1px 0 5px;letter-spacing:-.3px;overflow-wrap:anywhere}
+.med-info p{font-size:11px;color:var(--muted);margin:0;line-height:1.5}
+.time-pill{border-radius:12px;padding:7px 9px;background:var(--soft);color:var(--accent);font-size:12px;font-weight:800;white-space:nowrap}
+.med-bottom{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:15px;padding-top:13px;border-top:1px solid var(--line)}
+.status-text{font-size:11px;color:var(--muted);line-height:1.4}
+.status-text b{color:var(--green);font-weight:700}
+.done-btn{border:0;border-radius:13px;background:var(--green-soft);color:var(--green);font-weight:800;font-size:11px;padding:10px 13px;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.done-btn.done{background:var(--green);color:white}
+.done-btn .material-symbols-rounded{font-size:17px}
+.card-actions{display:flex;gap:5px}
+.mini-btn{border:0;background:transparent;color:var(--muted);padding:5px;border-radius:9px}
+.mini-btn .material-symbols-rounded{font-size:18px}
+.empty{padding:34px 20px;text-align:center;border:1px dashed var(--line);border-radius:23px;color:var(--muted)}
+.empty .material-symbols-rounded{font-size:36px;color:var(--accent);opacity:.8}
+.empty h4{color:var(--text);font-size:14px;margin:10px 0 5px}
+.empty p{font-size:11px;line-height:1.6;margin:0}
+.history{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:15px;box-shadow:var(--bubble)}
+.history-row{display:flex;justify-content:space-between;gap:10px;padding:10px 2px;border-bottom:1px solid var(--line);font-size:11px}
+.history-row:last-child{border-bottom:0}
+.history-row span:last-child{color:var(--green);font-weight:700;white-space:nowrap}
+.history-empty{font-size:11px;color:var(--muted);padding:12px 2px}
+.bottom-note{font-size:10px;color:var(--muted);line-height:1.6;text-align:center;margin:25px 12px 0}
+.modal-backdrop{position:fixed;inset:0;background:rgba(8,12,25,.46);backdrop-filter:blur(8px);display:none;align-items:flex-end;justify-content:center;z-index:10;padding:12px}
+.modal-backdrop.show{display:flex}
+.modal{width:min(100%,560px);max-height:90vh;overflow:auto;background:var(--solid);border:1px solid var(--line);border-radius:28px;padding:22px;box-shadow:0 25px 80px #0003;animation:rise .22s ease}
+@keyframes rise{from{transform:translateY(18px);opacity:.5}to{transform:translateY(0);opacity:1}}
+.modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.modal-head h3{margin:0;font-size:18px;letter-spacing:-.5px}
+.close-btn{border:0;background:var(--bg);color:var(--muted);width:34px;height:34px;border-radius:12px;display:grid;place-items:center}
+.field{display:grid;gap:7px;margin-bottom:14px}
+.field label{font-size:11px;font-weight:700;color:var(--muted)}
+.field input,.field textarea,.field select{width:100%;border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:14px;padding:13px 14px;outline:none;font-size:13px}
+.field input:focus,.field textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 14%,transparent)}
+.field textarea{resize:vertical;min-height:68px}
+.field-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.full-btn{width:100%;justify-content:center;padding:14px;margin-top:4px}
+.settings-list{display:grid;gap:10px}
+.setting-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px;border:1px solid var(--line);border-radius:16px;background:var(--bg)}
+.setting-row strong{font-size:12px;display:block}
+.setting-row small{font-size:10px;color:var(--muted);display:block;margin-top:4px;line-height:1.4}
+.switch{width:44px;height:26px;border:0;border-radius:20px;background:#aab0bf;padding:3px;flex:none}
+.switch:after{content:"";display:block;width:20px;height:20px;background:white;border-radius:50%;transition:transform .2s}
+.switch.on{background:var(--accent)}
+.switch.on:after{transform:translateX(18px)}
+.toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#202638;color:white;padding:12px 17px;border-radius:14px;font-size:11px;box-shadow:0 12px 30px #0003;z-index:30;transition:.25s;max-width:90%;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.hidden{display:none!important}
+@media(min-width:620px){.app{padding-top:32px}.modal-backdrop{align-items:center}.hero{padding:28px}.hero h2{font-size:29px}}
+@media(max-width:390px){.app{padding-left:13px;padding-right:13px}.hero{padding:20px}.stat{padding:12px 9px}.stat strong{font-size:19px}.med-card{padding:14px}.time-pill{font-size:11px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo"><span class="material-symbols-rounded">schedule</span></div>
+      <div><h1>Vaqtida</h1><p>Har kuni o‘z vaqtida</p></div>
+    </div>
+    <div class="top-actions">
+      <button class="icon-btn" id="themeBtn" aria-label="Mavzuni almashtirish"><span class="material-symbols-rounded" id="themeIcon">dark_mode</span></button>
+      <button class="icon-btn" id="settingsBtn" aria-label="Sozlamalar"><span class="material-symbols-rounded">tune</span></button>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-content">
+      <div class="eyebrow" id="todayLabel">BUGUN</div>
+      <h2 id="greeting">Kuningiz tartibli o‘tsin.</h2>
+      <p>Dori va kundalik eslatmalaringizni bir joyda kuzating. Har bir belgi tarixda saqlanadi.</p>
+    </div>
+  </section>
+
+  <section class="stats">
+    <div class="stat"><strong id="totalCount">0</strong><span>Faol eslatma</span></div>
+    <div class="stat"><strong id="doneCount">0</strong><span>Bugun bajarildi</span></div>
+    <div class="stat"><strong id="leftCount">0</strong><span>Qolgan</span></div>
+  </section>
+
+  <div class="section-head">
+    <div><h3>Kunlik eslatmalar</h3><small id="dateText">Bugungi ro‘yxat</small></div>
+    <button class="primary-btn" id="addBtn"><span class="material-symbols-rounded">add</span>Qo‘shish</button>
+  </div>
+  <section class="med-list" id="medList"></section>
+
+  <div class="section-head"><div><h3>Oxirgi qaydlar</h3><small>Qachon bajarilganini ko‘ring</small></div></div>
+  <section class="history" id="historyList"></section>
+
+  <p class="bottom-note">Vaqtida — eslatma va qayd ilovasi. Dori nomi va miqdorini shifokor yoki dorixona ko‘rsatmasiga muvofiq o‘zingiz kiriting. Ilova davolash yoki doza tavsiyasi bermaydi.</p>
+</div>
+
+<div class="modal-backdrop" id="medModal">
+  <div class="modal">
+    <div class="modal-head"><h3 id="modalTitle">Yangi eslatma</h3><button class="close-btn" data-close="medModal"><span class="material-symbols-rounded">close</span></button></div>
+    <form id="medForm">
+      <input type="hidden" id="editId">
+      <div class="field"><label for="medName">Dori yoki eslatma nomi</label><input id="medName" maxlength="60" placeholder="Masalan: Vitamin" required></div>
+      <div class="field-grid">
+        <div class="field"><label for="medDose">Miqdori / izoh</label><input id="medDose" maxlength="50" placeholder="Masalan: 1 dona"></div>
+        <div class="field"><label for="medTime">Eslatma vaqti</label><input id="medTime" type="time" value="15:40" required></div>
+      </div>
+      <div class="field"><label for="medNote">Qo‘shimcha izoh (ixtiyoriy)</label><textarea id="medNote" maxlength="180" placeholder="Masalan: Ovqatdan keyin"></textarea></div>
+      <button class="primary-btn full-btn" type="submit"><span class="material-symbols-rounded">check</span>Saqlash</button>
+    </form>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="settingsModal">
+  <div class="modal">
+    <div class="modal-head"><h3>Sozlamalar</h3><button class="close-btn" data-close="settingsModal"><span class="material-symbols-rounded">close</span></button></div>
+    <div class="settings-list">
+      <div class="setting-row"><div><strong>Bildirishnomalar</strong><small id="notifyStatus">Ruxsat holati tekshirilmoqda</small></div><button class="primary-btn" id="notifyBtn">Yoqish</button></div>
+      <div class="setting-row"><div><strong>Qorong‘i ko‘rinish</strong><small>Dark / Light rejim</small></div><button class="switch" id="themeSwitch" aria-label="Mavzu"></button></div>
+      <div class="setting-row"><div><strong>Ma’lumotlarni saqlash</strong><small>Ushbu qurilma brauzerida saqlanadi</small></div><span class="material-symbols-rounded">lock</span></div>
+      <div class="setting-row"><div><strong>Ma’lumotlarni tozalash</strong><small>Barcha eslatmalar va qaydlarni o‘chiradi</small></div><button class="mini-btn" id="clearBtn"><span class="material-symbols-rounded">delete</span></button></div>
+    </div>
+    <p class="bottom-note">Eslatma: brauzer bildirishnomalari uchun ruxsat kerak. Sahifa yopiq bo‘lsa, oddiy HTML sayt har kuni aniq vaqtda bildirishnoma yuborishni kafolatlay olmaydi.</p>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+
+/* Vaqtida: ma'lumotlar va interfeys */
+const STORAGE_KEY = "vaqtida_data_v1";
+const THEME_KEY = "vaqtida_theme_v1";
+const $ = (id) => document.getElementById(id);
+
+let state = loadState();
+let notifiedToday = new Set();
+let toastTimer = null;
+let reminderTimer = null;
+
+function loadState() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+    return {
+      meds: Array.isArray(saved.meds) ? saved.meds : [],
+      logs: Array.isArray(saved.logs) ? saved.logs : []
+    };
+  } catch (error) {
+    return { meds: [], logs: [] };
+  }
+}
+
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+function todayKey(date = new Date()) {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, "0");
+  const d = String(date.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
+function formatDate(date = new Date()) {
+  return new Intl.DateTimeFormat("uz-UZ", {
+    weekday: "long", day: "numeric", month: "long"
+  }).format(date);
+}
+
+function formatClock(date) {
+  return new Intl.DateTimeFormat("uz-UZ", {
+    hour: "2-digit", minute: "2-digit", hour12: false
+  }).format(date);
+}
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, (char) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[char]));
+}
+
+function getTodayLog(medId) {
+  return state.logs.find((log) => log.medId === medId && log.day === todayKey());
+}
+
+function showToast(message) {
+  $("toast").textContent = message;
+  $("toast").classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => $("toast").classList.remove("show"), 2600);
+}
+
+function openModal(id) {
+  $(id).classList.add("show");
+}
+
+function closeModal(id) {
+  $(id).classList.remove("show");
+}
+
+function applyTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  localStorage.setItem(THEME_KEY, theme);
+  const dark = theme === "dark";
+  $("themeIcon").textContent = dark ? "light_mode" : "dark_mode";
+  $("themeSwitch").classList.toggle("on", dark);
+  document.querySelector('meta[name="theme-color"]').content = dark ? "#10131b" : "#f4f6fb";
+}
+
+function initTheme() {
+  const saved = localStorage.getItem(THEME_KEY);
+  applyTheme(saved || "light");
+}
+
+function renderHeader() {
+  $("todayLabel").textContent = formatDate().toLocaleUpperCase("uz-UZ");
+  $("dateText").textContent = formatDate();
+  const hour = new Date().getHours();
+  $("greeting").textContent = hour < 12 ? "Xayrli tong!" : hour < 18 ? "Kuningiz yaxshi o‘tsin." : "Xayrli kech!";
+}
+
+function renderStats() {
+  const today = todayKey();
+  const done = state.meds.filter((med) => getTodayLog(med.id)).length;
+  $("totalCount").textContent = state.meds.length;
+  $("doneCount").textContent = done;
+  $("leftCount").textContent = Math.max(0, state.meds.length - done);
+}
+
+function renderMeds() {
+  const root = $("medList");
+  if (!state.meds.length) {
+    root.innerHTML = `
+      <div class="empty">
+        <span class="material-symbols-rounded">event_available</span>
+        <h4>Hali eslatma yo‘q</h4>
+        <p>Birinchi eslatmangizni qo‘shing. Masalan, dori nomi va har kuni ichiladigan vaqtni kiriting.</p>
+      </div>`;
+    return;
+  }
+
+  const sorted = [...state.meds].sort((a, b) => a.time.localeCompare(b.time));
+  root.innerHTML = sorted.map((med) => {
+    const log = getTodayLog(med.id);
+    const done = Boolean(log);
+    const details = [med.dose, med.note].filter(Boolean).join(" · ");
+    const status = done
+      ? `<span><b>✓ Bajarildi</b> · ${escapeHTML(log.time)} da belgilandi</span>`
+      : `<span>Bugun hali belgilanmagan</span>`;
+    return `
+      <article class="med-card" data-id="${escapeHTML(med.id)}">
+        <div class="med-top">
+          <div class="med-icon"><span class="material-symbols-rounded">medication</span></div>
+          <div class="med-info">
+            <h4>${escapeHTML(med.name)}</h4>
+            <p>${escapeHTML(details || "Qo‘shimcha ma’lumot yo‘q")}</p>
+          </div>
+          <div class="time-pill">${escapeHTML(med.time)}</div>
+        </div>
+        <div class="med-bottom">
+          <div class="status-text">${status}</div>
+          <div class="card-actions">
+            <button class="mini-btn edit-btn" title="Tahrirlash" aria-label="Tahrirlash"><span class="material-symbols-rounded">edit</span></button>
+            <button class="mini-btn delete-btn" title="O‘chirish" aria-label="O‘chirish"><span class="material-symbols-rounded">delete</span></button>
+            <button class="done-btn ${done ? "done" : ""}" ${done ? "disabled" : ""}>
+              <span class="material-symbols-rounded">${done ? "check_circle" : "check"}</span>${done ? "Ichildi" : "Ichildi"}
+            </button>
+          </div>
+        </div>
+      </article>`;
+  }).join("");
+
+  root.querySelectorAll(".done-btn").forEach((button) => {
+    button.addEventListener("click", () => markDone(button.closest(".med-card").dataset.id));
+  });
+  root.querySelectorAll(".edit-btn").forEach((button) => {
+    button.addEventListener("click", () => editMed(button.closest(".med-card").dataset.id));
+  });
+  root.querySelectorAll(".delete-btn").forEach((button) => {
+    button.addEventListener("click", () => deleteMed(button.closest(".med-card").dataset.id));
+  });
+}
+
+function renderHistory() {
+  const root = $("historyList");
+  const recent = [...state.logs].sort((a, b) => b.timestamp - a.timestamp).slice(0, 8);
+  if (!recent.length) {
+    root.innerHTML = `<div class="history-empty">Hozircha qayd yo‘q. “Ichildi” tugmasi bosilganda vaqt shu yerda ko‘rinadi.</div>`;
+    return;
+  }
+  root.innerHTML = recent.map((log) => {
+    const med = state.meds.find((item) => item.id === log.medId);
+    const name = med ? med.name : log.name || "O‘chirilgan eslatma";
+    return `<div class="history-row"><span>${escapeHTML(name)} · ${escapeHTML(log.day)}</span><span>✓ ${escapeHTML(log.time)}</span></div>`;
+  }).join("");
+}
+
+function render() {
+  renderHeader();
+  renderStats();
+  renderMeds();
+  renderHistory();
+  updateNotificationStatus();
+}
+
+function markDone(id) {
+  const med = state.meds.find((item) => item.id === id);
+  if (!med || getTodayLog(id)) return;
+  const now = new Date();
+  state.logs.push({
+    medId: id,
+    name: med.name,
+    day: todayKey(now),
+    time: formatClock(now),
+    timestamp: now.getTime()
+  });
+  saveState();
+  render();
+  showToast(`${med.name}: ${formatClock(now)} da qayd qilindi`);
+}
+
+function addOrUpdateMed(event) {
+  event.preventDefault();
+  const id = $("editId").value;
+  const med = {
+    id: id || (crypto.randomUUID ? crypto.randomUUID() : String(Date.now())),
+    name: $("medName").value.trim(),
+    dose: $("medDose").value.trim(),
+    time: $("medTime").value,
+    note: $("medNote").value.trim()
+  };
+  if (!med.name || !med.time) {
+    showToast("Nom va vaqtni kiriting.");
+    return;
+  }
+  if (id) {
+    state.meds = state.meds.map((item) => item.id === id ? med : item);
+  } else {
+    state.meds.push(med);
+  }
+  saveState();
+  closeModal("medModal");
+  $("medForm").reset();
+  $("editId").value = "";
+  $("medTime").value = "15:40";
+  render();
+  showToast(id ? "Eslatma yangilandi." : "Eslatma qo‘shildi.");
+}
+
+function editMed(id) {
+  const med = state.meds.find((item) => item.id === id);
+  if (!med) return;
+  $("modalTitle").textContent = "Eslatmani tahrirlash";
+  $("editId").value = med.id;
+  $("medName").value = med.name;
+  $("medDose").value = med.dose || "";
+  $("medTime").value = med.time;
+  $("medNote").value = med.note || "";
+  openModal("medModal");
+}
+
+function deleteMed(id) {
+  const med = state.meds.find((item) => item.id === id);
+  if (!med) return;
+  if (!confirm(`“${med.name}” eslatmasi o‘chirilsinmi?`)) return;
+  state.meds = state.meds.filter((item) => item.id !== id);
+  saveState();
+  render();
+  showToast("Eslatma o‘chirildi.");
+}
+
+function requestNotifications() {
+  if (!("Notification" in window)) {
+    showToast("Bu brauzer bildirishnomalarni qo‘llamaydi.");
+    return;
+  }
+  Notification.requestPermission().then((permission) => {
+    updateNotificationStatus();
+    if (permission === "granted") {
+      showToast("Bildirishnomalarga ruxsat berildi.");
+      checkReminders();
+    } else {
+      showToast("Bildirishnoma ruxsati berilmadi.");
+    }
+  }).catch(() => showToast("Ruxsat so‘rashda xatolik yuz berdi."));
+}
+
+function updateNotificationStatus() {
+  if (!("Notification" in window)) {
+    $("notifyStatus").textContent = "Brauzer qo‘llab-quvvatlamaydi";
+    $("notifyBtn").textContent = "Mavjud emas";
+    $("notifyBtn").disabled = true;
+    return;
+  }
+  const permission = Notification.permission;
+  $("notifyStatus").textContent = permission === "granted"
+    ? "Yoqilgan. Sahifa ochiq turganda eslatadi."
+    : permission === "denied" ? "Brauzer sozlamalarida bloklangan." : "Hozircha ruxsat berilmagan.";
+  $("notifyBtn").textContent = permission === "granted" ? "Yoqilgan" : "Yoqish";
+}
+
+function checkReminders() {
+  if (!("Notification" in window) || Notification.permission !== "granted") return;
+  const now = new Date();
+  const current = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+  const day = todayKey(now);
+  state.meds.forEach((med) => {
+    const key = `${day}_${med.id}_${med.time}`;
+    if (med.time === current && !getTodayLog(med.id) && !notifiedToday.has(key)) {
+      try {
+        new Notification(`Vaqtida: ${med.name}`, {
+          body: `${med.dose ? med.dose + " · " : ""}Eslatma vaqti bo‘ldi.`,
+          tag: key,
+          icon: ""
+        });
+        notifiedToday.add(key);
+      } catch (error) {
+        // Brauzer bildirishnomasi mavjud bo‘lmasa, sahifa ishlashda davom etadi.
+      }
+    }
+  });
+}
+
+function clearAllData() {
+  if (!confirm("Barcha eslatmalar va qaydlar butunlay o‘chirilsinmi?")) return;
+  state = { meds: [], logs: [] };
+  saveState();
+  render();
+  closeModal("settingsModal");
+  showToast("Barcha ma’lumotlar tozalandi.");
+}
+
+function bindEvents() {
+  $("addBtn").addEventListener("click", () => {
+    $("modalTitle").textContent = "Yangi eslatma";
+    $("medForm").reset();
+    $("editId").value = "";
+    $("medTime").value = "15:40";
+    openModal("medModal");
+  });
+  $("medForm").addEventListener("submit", addOrUpdateMed);
+  $("themeBtn").addEventListener("click", () => {
+    applyTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
+  });
+  $("settingsBtn").addEventListener("click", () => openModal("settingsModal"));
+  $("themeSwitch").addEventListener("click", () => {
+    applyTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
+  });
+  $("notifyBtn").addEventListener("click", requestNotifications);
+  $("clearBtn").addEventListener("click", clearAllData);
+
+  document.querySelectorAll("[data-close]").forEach((button) => {
+    button.addEventListener("click", () => closeModal(button.dataset.close));
+  });
+  document.querySelectorAll(".modal-backdrop").forEach((backdrop) => {
+    backdrop.addEventListener("click", (event) => {
+      if (event.target === backdrop) closeModal(backdrop.id);
+    });
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      closeModal("medModal");
+      closeModal("settingsModal");
+    }
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) {
+      notifiedToday.clear();
+      checkReminders();
+      render();
+    }
+  });
+  window.addEventListener("focus", checkReminders);
+}
+
+function startReminderLoop() {
+  checkReminders();
+  reminderTimer = setInterval(checkReminders, 15000);
+}
+
+function startApp() {
+  initTheme();
+  bindEvents();
+  render();
+  startReminderLoop();
+}
+
+startApp();
+</script>
+</body>
+</html>
