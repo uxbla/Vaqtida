@@ -88,6 +88,23 @@ button{cursor:pointer}
 .empty .material-symbols-rounded{font-size:36px;color:var(--accent);opacity:.8}
 .empty h4{color:var(--text);font-size:14px;margin:10px 0 5px}
 .empty p{font-size:11px;line-height:1.6;margin:0}
+.sheet-wrap{width:100%;overflow-x:auto;border:1px solid var(--line);border-radius:19px;background:var(--surface);box-shadow:var(--bubble);-webkit-overflow-scrolling:touch}
+.sheet{border-collapse:separate;border-spacing:0;width:100%;min-width:570px;font-size:11px;text-align:center}
+.sheet th,.sheet td{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:10px 7px;min-width:54px}
+.sheet th{background:var(--soft);color:var(--text);font-weight:800;position:sticky;top:0;z-index:1}
+.sheet th:first-child,.sheet td:first-child{position:sticky;left:0;z-index:2;text-align:left;min-width:145px;max-width:145px;background:var(--solid)}
+.sheet th:first-child{z-index:3;background:var(--soft)}
+.sheet tr:last-child td{border-bottom:0}
+.sheet th:last-child,.sheet td:last-child{border-right:0}
+.sheet .day-head small{display:block;color:var(--muted);font-size:9px;font-weight:500;margin-top:3px}
+.sheet .today-col{background:color-mix(in srgb,var(--accent) 7%,var(--solid))}
+.sheet .med-cell strong{display:block;font-size:11px;overflow-wrap:anywhere}
+.sheet .med-cell small{display:block;color:var(--muted);font-size:9px;margin-top:4px}
+.sheet-check{width:30px;height:30px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--muted);display:inline-grid;place-items:center;font-size:16px;font-weight:900}
+.sheet-check.checked{background:var(--green-soft);border-color:color-mix(in srgb,var(--green) 35%,transparent);color:var(--green)}
+.sheet-check:disabled{cursor:default;opacity:1}
+.sheet-empty{padding:24px;text-align:center;color:var(--muted);font-size:12px}
+.sheet-tools{display:flex;justify-content:space-between;gap:8px;margin:-3px 2px 10px;color:var(--muted);font-size:10px}
 .history{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:15px;box-shadow:var(--bubble)}
 .history-row{display:flex;justify-content:space-between;gap:10px;padding:10px 2px;border-bottom:1px solid var(--line);font-size:11px}
 .history-row:last-child{border-bottom:0}
@@ -152,10 +169,15 @@ button{cursor:pointer}
   </section>
 
   <div class="section-head">
-    <div><h3>Kunlik eslatmalar</h3><small id="dateText">Bugungi ro‘yxat</small></div>
+    <div><h3>Dori jadvali</h3><small>Haftalik belgilash jadvali</small></div>
     <button class="primary-btn" id="addBtn"><span class="material-symbols-rounded">add</span>Qo‘shish</button>
   </div>
-  <section class="med-list" id="medList"></section>
+  <div class="sheet-wrap">
+    <table class="sheet" aria-label="Haftalik dori jadvali">
+      <thead id="sheetHead"></thead>
+      <tbody id="sheetBody"></tbody>
+    </table>
+  </div>
 
   <div class="section-head"><div><h3>Oxirgi qaydlar</h3><small>Qachon bajarilganini ko‘ring</small></div></div>
   <section class="history" id="historyList"></section>
@@ -295,57 +317,61 @@ function renderStats() {
   $("leftCount").textContent = Math.max(0, state.meds.length - done);
 }
 
+function startOfWeek(date = new Date()) {
+  const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+  const offset = (d.getDay() + 6) % 7;
+  d.setDate(d.getDate() - offset);
+  return d;
+}
+
 function renderMeds() {
-  const root = $("medList");
+  const head = $("sheetHead");
+  const body = $("sheetBody");
   if (!state.meds.length) {
-    root.innerHTML = `
-      <div class="empty">
-        <span class="material-symbols-rounded">event_available</span>
-        <h4>Hali eslatma yo‘q</h4>
-        <p>Birinchi eslatmangizni qo‘shing. Masalan, dori nomi va har kuni ichiladigan vaqtni kiriting.</p>
-      </div>`;
+    head.innerHTML = "";
+    body.innerHTML = '<tr><td class="sheet-empty" colspan="8">Hali dori yo‘q. “Qo‘shish” tugmasi orqali birinchi dorini kiriting.</td></tr>';
     return;
   }
-
-  const sorted = [...state.meds].sort((a, b) => a.time.localeCompare(b.time));
-  root.innerHTML = sorted.map((med) => {
-    const log = getTodayLog(med.id);
-    const done = Boolean(log);
-    const details = [med.dose, med.note].filter(Boolean).join(" · ");
-    const status = done
-      ? `<span><b>✓ Bajarildi</b> · ${escapeHTML(log.time)} da belgilandi</span>`
-      : `<span>Bugun hali belgilanmagan</span>`;
-    return `
-      <article class="med-card" data-id="${escapeHTML(med.id)}">
-        <div class="med-top">
-          <div class="med-icon"><span class="material-symbols-rounded">medication</span></div>
-          <div class="med-info">
-            <h4>${escapeHTML(med.name)}</h4>
-            <p>${escapeHTML(details || "Qo‘shimcha ma’lumot yo‘q")}</p>
-          </div>
-          <div class="time-pill">${escapeHTML(med.time)}</div>
-        </div>
-        <div class="med-bottom">
-          <div class="status-text">${status}</div>
-          <div class="card-actions">
-            <button class="mini-btn edit-btn" title="Tahrirlash" aria-label="Tahrirlash"><span class="material-symbols-rounded">edit</span></button>
-            <button class="mini-btn delete-btn" title="O‘chirish" aria-label="O‘chirish"><span class="material-symbols-rounded">delete</span></button>
-            <button class="done-btn ${done ? "done" : ""}" ${done ? "disabled" : ""}>
-              <span class="material-symbols-rounded">${done ? "check_circle" : "check"}</span>${done ? "Ichildi" : "Ichildi"}
-            </button>
-          </div>
-        </div>
-      </article>`;
+  const weekStart = startOfWeek();
+  const days = Array.from({length:7}, (_, index) => {
+    const d = new Date(weekStart);
+    d.setDate(d.getDate() + index);
+    return {key:todayKey(d), date:d, today:todayKey(d) === todayKey()};
+  });
+  const weekday = ["Du","Se","Cho","Pa","Ju","Sha","Ya"];
+  head.innerHTML = '<tr><th>Dori / miqdori</th>' + days.map((day, i) =>
+    '<th class="day-head ' + (day.today ? 'today-col' : '') + '">' + weekday[i] +
+    '<small>' + String(day.date.getDate()).padStart(2,"0") + '.' +
+    String(day.date.getMonth()+1).padStart(2,"0") + '</small></th>'
+  ).join("") + '</tr>';
+  const sorted = [...state.meds].sort((a,b) => a.time.localeCompare(b.time));
+  body.innerHTML = sorted.map(med => {
+    const details = [med.dose, med.time].filter(Boolean).join(" · ");
+    const cells = days.map(day => {
+      const log = state.logs.find(item => item.medId === med.id && item.day === day.key);
+      const checked = Boolean(log);
+      const canMark = day.today && !checked;
+      return '<td class="' + (day.today ? 'today-col' : '') + '">' +
+        '<button class="sheet-check ' + (checked ? 'checked' : '') + '" data-med="' +
+        escapeHTML(med.id) + '" data-day="' + day.key + '" aria-label="' +
+        (checked ? 'Bajarilgan' : 'Belgilanmagan') + '" ' +
+        (canMark ? '' : 'disabled') + '>' + (checked ? '✓' : '') + '</button></td>';
+    }).join("");
+    return '<tr><td class="med-cell"><strong>' + escapeHTML(med.name) +
+      '</strong><small>' + escapeHTML(details || 'Vaqt belgilanmagan') +
+      '</small><div class="card-actions"><button class="mini-btn edit-btn" data-med="' +
+      escapeHTML(med.id) + '" aria-label="Tahrirlash"><span class="material-symbols-rounded">edit</span></button>' +
+      '<button class="mini-btn delete-btn" data-med="' + escapeHTML(med.id) +
+      '" aria-label="O‘chirish"><span class="material-symbols-rounded">delete</span></button></div></td>' + cells + '</tr>';
   }).join("");
-
-  root.querySelectorAll(".done-btn").forEach((button) => {
-    button.addEventListener("click", () => markDone(button.closest(".med-card").dataset.id));
+  body.querySelectorAll(".sheet-check:not(:disabled)").forEach(button => {
+    button.addEventListener("click", () => markDone(button.dataset.med));
   });
-  root.querySelectorAll(".edit-btn").forEach((button) => {
-    button.addEventListener("click", () => editMed(button.closest(".med-card").dataset.id));
+  body.querySelectorAll(".edit-btn").forEach(button => {
+    button.addEventListener("click", () => editMed(button.dataset.med));
   });
-  root.querySelectorAll(".delete-btn").forEach((button) => {
-    button.addEventListener("click", () => deleteMed(button.closest(".med-card").dataset.id));
+  body.querySelectorAll(".delete-btn").forEach(button => {
+    button.addEventListener("click", () => deleteMed(button.dataset.med));
   });
 }
 
