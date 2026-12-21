@@ -4,6 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f4f6fb">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Vaqtida">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="/icon.svg">
+<link rel="apple-touch-icon" href="/icon.svg">
 <meta name="description" content="Dori va kundalik eslatmalarni tartib bilan kuzatish ilovasi.">
 <title>Vaqtida — Eslatmalar</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -121,11 +127,12 @@ button{cursor:pointer}
 <div class="app">
   <header class="topbar">
     <div class="brand">
-      <div class="logo"><span class="material-symbols-rounded">schedule</span></div>
+      <div class="logo"><img src="/icon.svg" alt="" width="46" height="46" style="display:block;width:46px;height:46px;border-radius:16px"></div>
       <div><h1>Vaqtida</h1><p>Har kuni o‘z vaqtida</p></div>
     </div>
     <div class="top-actions">
       <button class="icon-btn" id="themeBtn" aria-label="Mavzuni almashtirish"><span class="material-symbols-rounded" id="themeIcon">dark_mode</span></button>
+      <button class="icon-btn hidden" id="installBtn" aria-label="Ilovani o‘rnatish" title="Ilovani o‘rnatish"><span class="material-symbols-rounded">download</span></button>
       <button class="icon-btn" id="settingsBtn" aria-label="Sozlamalar"><span class="material-symbols-rounded">tune</span></button>
     </div>
   </header>
@@ -539,9 +546,38 @@ function startReminderLoop() {
   reminderTimer = setInterval(checkReminders, 15000);
 }
 
+let deferredInstallPrompt = null;
+function setupPWAInstall() {
+  const installBtn = $("installBtn");
+  window.addEventListener("beforeinstallprompt", (event) => {
+    event.preventDefault();
+    deferredInstallPrompt = event;
+    installBtn.classList.remove("hidden");
+  });
+  installBtn.addEventListener("click", async () => {
+    if (!deferredInstallPrompt) {
+      showToast("Brauzer menyusidan “Bosh ekranga qo‘shish”ni tanlang.");
+      return;
+    }
+    deferredInstallPrompt.prompt();
+    await deferredInstallPrompt.userChoice;
+    deferredInstallPrompt = null;
+    installBtn.classList.add("hidden");
+  });
+  window.addEventListener("appinstalled", () => {
+    installBtn.classList.add("hidden");
+    showToast("Vaqtida ilovasi o‘rnatildi.");
+  });
+  if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("/sw.js").catch((error) => console.error("SW:", error));
+    });
+  }
+}
 function startApp() {
   initTheme();
   bindEvents();
+  setupPWAInstall();
   render();
   startReminderLoop();
 }
